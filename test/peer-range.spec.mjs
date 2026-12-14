@@ -103,10 +103,10 @@ test('the upper bound is a minor line, not a release (issue #3)', () => {
   // peers), admit `0.3.0-alpha.N` — a next-minor prerelease nobody has run.
   for (const dep of PEER_DEPS) {
     const range = pkg.peerDependencies[dep]
-    for (const future of ['0.2.1', '0.2.2', '0.2.9']) {
+    for (const future of ['0.2.1', '0.2.2', '0.2.9', '0.3.0', '0.3.9']) {
       assert.equal(satisfies(future, range), true, `${dep} must admit ${future}`)
     }
-    for (const beyond of ['0.3.0-0', '0.3.0-alpha.1', '0.3.0', '0.3.1']) {
+    for (const beyond of ['0.4.0-0', '0.4.0-alpha.1', '0.4.0', '0.4.1']) {
       assert.equal(satisfies(beyond, range), false, `${dep} must not admit ${beyond}`)
     }
   }
