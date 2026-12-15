@@ -108,7 +108,7 @@ export const EXCLUDED = []
 export const PEER_DEPS = ['@deepseek-ai/dsh-agent', '@deepseek-ai/dsh-llm']
 
 /**
- * Every `@deepseek-ai/cordis` version published as of 2026-11-23, oldest first;
+ * Every `@deepseek-ai/cordis` version published as of 2026-12-15, oldest first;
  * `npm view @deepseek-ai/cordis versions` refreshes it.
  *
  * A second frozen record, because cordis is the plugin's other peer and moves on
@@ -128,7 +128,7 @@ export const CORDIS_PUBLISHED = [
  * `4.0.4` (`^4.0.2` on the 0.1.2 line, `~4.0.4` on 0.1.7 through 0.2.0),
  * `4.0.5-alpha.1` through `4.0.5` (`~4.0.5-alpha.1` on `0.2.1-alpha.1`, whose
  * interval also admits the two alpha builds), `4.1.0` (`~4.1.0` from
- * `0.2.2-rc.1` on) and `4.2.0-alpha.1` (`~4.2.0-alpha.1` on `0.2.3-alpha.2`).
+ * `0.2.2-rc.1` on), `4.2.0-alpha.1` (`~4.2.0-alpha.1` on `0.2.3-alpha.2`) and `4.2.0-alpha.2` through `4.2.0` (`~4.2.0-alpha.2` on `0.2.3-alpha.3`, `~4.2.0-alpha.3` on `0.2.3-alpha.4`, `~4.2.0-alpha.4` on `0.3.0-alpha.1`, and `~4.2.0` on `0.3.0-rc.1` and `0.3.0-rc.2`).
  *
  * `4.0.6-alpha.*` is published but no supported line's spec reaches it, so it
  * stays out — the same rule the dsh list follows: a build earns admission by

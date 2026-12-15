@@ -633,6 +633,7 @@ point: that failure is invisible to every per-call rule.
 
 | Version | Change |
 |---|---|
+| 0.8.0 | **Admits the `0.3.0` line, which the shipped range refused.** By the reporter of PR [#5](https://github.com/argszero/cordis-plugin-thinking-loop-guard/pull/5) (`sf-jin-ku`, cco): the range ended at `>=0.2.3-alpha.1 <0.3.0-0`, whose comparators name no `0.3.0` tuple, so a `0.3.0` profile failed the peer check and `dsh` skipped the bundle. A new segment `>=0.3.0-alpha.1 <0.4.0-0` admits the line, and the record gains the five published versions that were admitted but unmeasured — `0.2.3-alpha.3`, `0.2.3-alpha.4`, `0.3.0-alpha.1`, `0.3.0-rc.1`, `0.3.0-rc.2` (thirty-two lines become thirty-seven). `@deepseek-ai/cordis` gains `4.2.0-alpha.2` through `4.2.0`, the builds those lines install (`~4.2.0-alpha.2` / `~4.2.0-alpha.3` / `~4.2.0-alpha.4` / `~4.2.0`), already covered by the existing `>=4.2.0-alpha.1 <5` segment. Measured on this tree with `node scripts/probe-lines.mjs --line=<v>`: `0.2.3-alpha.3`, `0.2.3-alpha.4`, `0.3.0-alpha.1`, `0.3.0-rc.1` and `0.3.0-rc.2` each report 149 passing plus one skipped (grammar cross-check), and the full suite passes 171/171 on the pinned `0.2.0-rc.2` devDeps. No source change: the `llm/stream` seam, `createUserMessage`, `isAgentLoopRequest` and `markAgentLoopRequest` are unchanged in `0.3.0-rc.2`. The upper-bound assertion moves from `<0.3.0-0` to `<0.4.0-0`. |
 | 0.7.0 | **A reaction no longer talks over a question the agent is waiting on** (issue [#4](https://github.com/argszero/cordis-plugin-thinking-loop-guard/issues/4), the reporter's second request). The correction is delivered into a turn that is paused for a person, which preempts the prompt on screen, and an `escalate: 'cancel'` can abort the step that prompt belongs to. The wait is observable without injecting an interaction service: `approval/asked`→`approval/decided` is an audit pair the approval service writes inside one open turn, and an `ask_user_question` `tool/call` with no `tool/result` yet is an outstanding question in that tool's default `legacy` mode. A new `session/event` listener folds both into a per-session wait; while any prompt is open a `warn`/`steer` notice is held and delivered to its own agent once the last answer lands (newest wins), and a `cancel` is withheld rather than replayed. The mid-stream break and its terminal `finish` are untouched — ending one runaway call speaks to nobody. `turn/end` closes every open wait, so a prompt that never got its decision cannot mute the guard for the rest of the session. `deferWhileAwaitingHuman` (default `true`) is the opt-out. The listener binds `session/event` by name with a narrowed structural shape rather than adding `@deepseek-ai/dsh-session` to the peer matrix, which would put all thirty-two admitted lines back through the probe; a line that never emits these events simply never defers. `test/awaiting-human.spec.mjs` holds eight arms — the control that still steers, both prompt kinds holding and releasing, an ordinary tool call holding nothing, two prompts releasing only on the last answer, the withheld cancel plus its resumption, the `turn/end` sweep, and the opt-out — and the six behaviour arms fail on `0.6.0` on their own assertions. |
 | 0.6.0 | **The offline analyzer answers for the tool-call argument channel, which `0.5.0` left out.** The analyzer's job is "would the installed guard have cut this call?", and its own header states the rule that keeps that true: every breaker the plugin ships is answered here in the same release. `0.5.0` added the argument breaker and did not add it here, so the tool printed `0 call(s) would be cut mid-stream` about the exact shape the release was built for — measured on a fixture of discussion #14925's five cycling fragments, `0.5.0`'s analyzer reports `wouldBreak false` while the shipped breaker trips `repeating-tool-arguments` on the same deltas. The tool now replays the **shipped `ToolArgumentBreaker`** in stream order over each call's argument deltas, per block index, and reports `argumentChars` plus the tripping block's index, tool name and size, so a cut in one of two parallel calls is attributable. The packed `tool-call-chunks` record carries no block index of its own, so its deltas are folded onto block 0 and the README says so rather than implying a precision the format does not have. `--max-repeated-argument-cycle`, `--min-repeated-argument-cycle` and `--max-tool-argument` match the other rules' flags. `test/analyzer-arguments.spec.mjs` holds six arms — the reported shape from both durable formats, the block index and tool name, a legitimate 14,000-character payload as the false-positive control, two parallel calls where only the stuck one trips, the budget rule reporting itself, and a **drift guard** that fails by name when the schema resolves a numeric threshold the tool does not carry, which is the check that would have caught this release. The first two arms fail on `0.5.0` on their own assertions. |
 | 0.5.0 | **Tool-call arguments get their own breaker** (discussion [#14925](https://github.com/deepseek-ai/deepseek-harness/discussions/14925)). One `generate_image` call streamed 44,791 argument deltas over nearly fifteen minutes, ~97% of them from five cycling fragments, and never formed JSON; the breakers above read visible text and reasoning only, so `tool-call-delta` reached none of them, and the per-call detector judges a call only after it ends — which this one never did. `maxRepeatedArgumentCycleChars` (default `64`, floor `256`) runs the periodic-tail scan on a call's accumulated arguments, keyed by block index so parallel calls are judged separately; `maxToolArgumentChars` (default `0`, off) is a flat cumulative budget for deployments that prefer a size bound. Both route into the existing terminal `REPETITIVE_OUTPUT` finish and name the tool, and the cut is safe for dispatch because the loop reads assembled blocks only when the finish is not an error. `test/tool-argument-breaker.spec.mjs` fails on `0.4.2` on its own assertions — the reported shape not cut, and the tool not named. |
@@ -660,19 +661,19 @@ point: that failure is invisible to every per-call rule.
 
 ## Compatibility
 
-- **Every published dsh line from 0.1.2-rc.1 through 0.2.3-alpha.2** —
-  thirty-two lines — works: each has had the full suite run against it with
+- **Every published dsh line from 0.1.2-rc.1 through 0.3.0-rc.2** —
+  thirty-seven lines — works: each has had the full suite run against it with
   **every** dsh package pinned to that single line (`tsc` clean). That matrix is
   not a table
   kept by hand: `npm run test:probe-lines` installs each line into its own tree
   and runs it, and `test/peer-lines.mjs` is the record both it and the range test
   read.
-- As of `0.7.0` the suite reports **150 tests** on the fifteen lines through
-  `0.2.0-rc.2`, and **149 passing plus one skipped** on each of the seventeen
+- As of `0.8.0` the suite reports **150 tests** on the fifteen lines through
+  `0.2.0-rc.2`, and **149 passing plus one skipped** on each of the twenty-two
   lines from `0.2.1-alpha.1` on. Those two figures move whenever an arm is
   added; `npm run test:probe-lines` is what produces them, and it runs every
   spec file that exercises the plugin, including this release's
-  `test/awaiting-human.spec.mjs`, so a new arm is measured on all thirty-two
+  `test/awaiting-human.spec.mjs`, so a new arm is measured on all thirty-seven
   lines rather than in one of them. The skipped
   arm is the one that holds this plugin's frozen stream-grammar transcription to
   the *shipped* validator: upstream deleted that module on 2026-09-30
@@ -692,7 +693,7 @@ point: that failure is invisible to every per-call rule.
 - The guard needs `@deepseek-ai/dsh-agent` / `@deepseek-ai/dsh-llm`:
 
   ```
-  >=0.1.2-rc.1 <0.1.3 || >=0.1.3-alpha.2 <0.1.4 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-alpha.1 <0.2.0 || >=0.1.7-alpha.1 <0.2.0 || >=0.2.0-rc.1 <0.2.1 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3 || >=0.2.3-alpha.1 <0.3.0-0
+  >=0.1.2-rc.1 <0.1.3 || >=0.1.3-alpha.2 <0.1.4 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-alpha.1 <0.2.0 || >=0.1.7-alpha.1 <0.2.0 || >=0.2.0-rc.1 <0.2.1 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3 || >=0.2.3-alpha.1 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0
   ```
 
   and `@deepseek-ai/cordis`, across the builds those lines install:
@@ -718,18 +719,18 @@ you have to avoid both:
 ">=0.1.2-rc.1 <0.2.0"
 
 // What we ship: one comparator per supported tuple line.
-">=0.1.2-rc.1 <0.1.3 || >=0.1.3-alpha.2 <0.1.4 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-alpha.1 <0.2.0 || >=0.1.7-alpha.1 <0.2.0 || >=0.2.0-rc.1 <0.2.1 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3 || >=0.2.3-alpha.1 <0.3.0-0"
+">=0.1.2-rc.1 <0.1.3 || >=0.1.3-alpha.2 <0.1.4 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-alpha.1 <0.2.0 || >=0.1.7-alpha.1 <0.2.0 || >=0.2.0-rc.1 <0.2.1 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-rc.1 <0.2.3 || >=0.2.3-alpha.1 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
 ```
 
 Several generations are in active use at once — as of this release no dsh line has
-reached a stable version: `0.2.1` went to `0.2.1-rc.5`, `0.2.2` to `0.2.2-rc.5`
-and `0.2.3` is at `0.2.3-alpha.2`, while the individual packages carry staler
-`latest` tags of their own (`dsh-agent` still says `0.1.0-rc.6`, and the newest
-builds sit on `next` and `alpha`) — so one comparator per live tuple is needed.
-The newest comparator ends at `<0.3.0-0` rather than at a fixed patch: `0.3.0-0`
-is the lowest possible `0.3.0` prerelease, so every `0.2.3` build is admitted
-while the
-next minor line still has to earn its place by being measured. v0.1.1 shipped
+reached a stable version: `0.2.1` went to `0.2.1-rc.5`, `0.2.2` to `0.2.2-rc.5`,
+`0.2.3` went to `0.2.3-alpha.4` and `0.3.0` is at `0.3.0-rc.2`, while the
+individual packages carry staler `latest` tags of their own (`dsh-agent` still
+says `0.1.0-rc.6`, and the newest builds sit on `next` and `alpha`) — so one
+comparator per live tuple is needed. The newest comparator ends at `<0.4.0-0`
+rather than at a fixed patch: `0.4.0-0` is the lowest possible `0.4.0`
+prerelease, so every `0.3.0` build is admitted while the next minor line still
+has to earn its place by being measured. v0.1.1 shipped
 the first form and could not be installed at all (`ETARGET`); v0.1.2 shipped the
 second and rejected the `0.1.5` line (`ERESOLVE`); v0.1.6 shipped a union that had
 simply gone stale — it refused the `0.1.3-alpha.2` line and the whole `0.1.6`
@@ -738,9 +739,9 @@ line, newest release included, for a plugin whose suite passes on both.
 That segment is written as its own comparator rather than by widening the one
 before it to `>=0.2.0-rc.1 <0.3.0-0`, and the difference is not cosmetic — it
 matters only on the *other* reading of the same range. Measured with `semver@7`
-over the published list: `>=0.2.0-rc.1 <0.3.0-0` admits **2** of today's 49
-published versions under default semantics and 21 with `includePrerelease: true`,
-while the shipped segments admit the same 32 on both readings. A prerelease
+over the published list: `>=0.2.0-rc.1 <0.3.0-0` admits **2** of today's 54
+published versions under default semantics and 23 with `includePrerelease: true`,
+while the shipped segments admit the same 37 on both readings. A prerelease
 passes a group
 only when a comparator in the *same* `major.minor.patch` tuple carries a
 prerelease tag, and `0.2.1-alpha.1` has no comparator of that tuple in the wide
@@ -751,7 +752,7 @@ two-consumer split this file already documents for the old union, one level
 finer.
 
 The range deliberately admits **only** the lines this plugin is tested on: the
-thirty-two listed in `test/peer-lines.mjs`, and nothing else among the published
+thirty-seven listed in `test/peer-lines.mjs`, and nothing else among the published
 versions — `0.2.2-alpha.2` and `0.2.2-alpha.3` included, because nothing was run
 against them. Everything older (`0.1.0-rc.*`, `0.1.1-rc.*`, `0.1.2-alpha.*`) gets a
 loud `ERESOLVE` rather than a silent runtime failure on a generation the guard has
