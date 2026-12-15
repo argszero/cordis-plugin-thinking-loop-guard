@@ -33,7 +33,8 @@ export const PUBLISHED = [
   '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.4', '0.2.1-rc.5',
   '0.2.2-alpha.2', '0.2.2-alpha.3',
   '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5',
-  '0.2.3-alpha.1', '0.2.3-alpha.2',
+  '0.2.3-alpha.1', '0.2.3-alpha.2', '0.2.3-alpha.3', '0.2.3-alpha.4',
+  '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2',
 ]
 
 /**
@@ -62,7 +63,8 @@ export const SUPPORTED = [
   '0.2.1-alpha.1', '0.2.1-alpha.2', '0.2.1-alpha.3', '0.2.1-alpha.4', '0.2.1-alpha.5',
   '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1-rc.3', '0.2.1-rc.4', '0.2.1-rc.5',
   '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5',
-  '0.2.3-alpha.1', '0.2.3-alpha.2',
+  '0.2.3-alpha.1', '0.2.3-alpha.2', '0.2.3-alpha.3', '0.2.3-alpha.4',
+  '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2',
 ]
 
 /**
@@ -117,7 +119,7 @@ export const PEER_DEPS = ['@deepseek-ai/dsh-agent', '@deepseek-ai/dsh-llm']
 export const CORDIS_PUBLISHED = [
   '4.0.1-rc.1', '4.0.1-rc.4', '4.0.1', '4.0.2', '4.0.3', '4.0.4',
   '4.0.5-alpha.1', '4.0.5-alpha.2', '4.0.5', '4.0.6-alpha.1', '4.0.6-alpha.2',
-  '4.1.0', '4.2.0-alpha.1',
+  '4.1.0', '4.2.0-alpha.1', '4.2.0-alpha.2', '4.2.0-alpha.3', '4.2.0-alpha.4', '4.2.0',
 ]
 
 /**
@@ -135,5 +137,5 @@ export const CORDIS_PUBLISHED = [
 export const CORDIS_SUPPORTED = [
   '4.0.2', '4.0.3', '4.0.4',
   '4.0.5-alpha.1', '4.0.5-alpha.2', '4.0.5',
-  '4.1.0', '4.2.0-alpha.1',
+  '4.1.0', '4.2.0-alpha.1', '4.2.0-alpha.2', '4.2.0-alpha.3', '4.2.0-alpha.4', '4.2.0',
 ]
